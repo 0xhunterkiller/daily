@@ -1,48 +1,40 @@
-# daily
+# 0xhunterkiller/daily
 
-The site for <https://0xhunterkiller.kernel9.com/daily/>, a systems-internals newsletter. Each issue
-answers one "how does this actually work underneath?" question in a single paragraph,
-plus one command you run on your own Linux machine to see it.
+Daily posts by 0xhunterkiller, served at <https://0xhunterkiller.kernel9.com/daily/>.
 
 Astro (static output) with markdown rendered at build time. There is no server, CMS or
-database, and the only JavaScript on the site is the copy button.
+database. The only JavaScript on the site is the copy button on a "Run it" box.
 
-## Add an issue
+## Add a post
 
-1. Create `content/issues/NNNN-slug.md`. `NNNN` is the next issue number, zero-padded
+1. Create `content/posts/NNNN-slug.md`. `NNNN` is the next post number, zero-padded
    (`0003-...`). The slug is lowercase words joined by hyphens, and it becomes the URL:
-   `/daily/issues/0003-slug/`.
-2. Fill in the frontmatter. Every field is required:
+   `/daily/posts/0003-slug/`.
+2. Add frontmatter. Only `number`, `date` and `title` are required:
 
    ```yaml
    ---
-   issue: 3
-   date: 2026-12-03
-   question: "How does the kernel pick which CPU a woken thread runs on?"
-   source: "GIOS P3L1 Scheduling"
-   tags: [scheduler, cfs]
-   k8s_bridge: false
-   verify: |
-     taskset -c 0 ./spin & perf sched latency
+   number: 3
+   date: 2026-12-10
+   title: "Anything you like"
+   tags: [linux, notes]          # optional
+   source: "Where the idea came from"   # optional
+   verify: |                     # optional: shows a "Run it" box with a copy button
+     uname -a
    ---
    ```
 
-3. Write the body: exactly **one** paragraph of 180 words or fewer. If the reader needs a
-   helper program, add it below the paragraph as fenced code blocks (for example
-   ` ```c `). Nothing else is allowed: no headings, lists, quotes or second paragraph.
-4. Run `npm run lint:issues`, then push to `main`.
+3. Write the post in markdown below it: paragraphs, headings, lists, quotes, code blocks,
+   tables, images. There is no length limit.
+4. Run `npm run lint:posts`, then push to `main`.
 
-The linter (`scripts/lint-issues.ts`) fails the build if any of these break:
+The linter (`scripts/lint-posts.ts`) only checks structure, and fails the build if:
 
-- a required field is missing, or `verify` is empty
-- `issue` numbers are not unique and sequential from 1, or a filename number does not
-  match its `issue`
-- `date` is not `YYYY-MM-DD`, or is earlier than the previous issue's date
-- tags are not lowercase `a-z0-9-`
-- the body is not exactly one paragraph (code blocks excluded), or runs over 180 words
-
-`k8s_bridge: true` adds a "k8s bridge" marker to the issue footer, for issues that
-explain a Kubernetes behaviour.
+- `number`, `date` or `title` is missing, or the body is empty
+- post numbers are not unique and sequential from 1, or a filename number does not
+  match its `number`
+- `date` is not `YYYY-MM-DD`, or is earlier than the previous post's date
+- an optional field is the wrong shape (tags must be lowercase `a-z0-9-`)
 
 ## Run locally
 
@@ -51,11 +43,11 @@ Requires Node 22.23.4 or newer (see `.nvmrc`).
 ```sh
 npm ci
 npm run dev           # http://localhost:4321/daily/, live reload
-npm run build         # lint issues, build, write the static site to out/
+npm run build         # lint posts, build, write the static site to out/
 npm run preview       # serve out/ at http://localhost:4173/daily/
 ```
 
-`npm run build` runs `lint:issues`, then `astro build`. Astro ships no JavaScript
+`npm run build` runs `lint:posts`, then `astro build`. Astro ships no JavaScript
 unless a component asks for it; the only one that does is `RunIt.astro` (the copy
 button). CSS is inlined into each page.
 
@@ -66,20 +58,20 @@ portfolio instead of this site.
 ## Layout
 
 ```
-content/issues/            the issues (markdown + frontmatter)
+content/posts/             the posts (markdown + frontmatter)
 src/pages/                 routes (each file is a URL)
-  index.astro              /daily/                    latest issue + previous issues
-  issues/[slug].astro      /daily/issues/0001-slug/   one issue, prev/next
+  index.astro              /daily/                    latest post + previous posts
+  posts/[slug].astro       /daily/posts/0001-slug/    one post, prev/next
   tags/[tag].astro         /daily/tags/futex/
   feed.xml.ts              /daily/feed.xml            RSS 2.0, full content
   404.astro
 src/layouts/Base.astro     <head>, header, footer around every page
-src/components/            IssueArticle, RunIt (the "Run it" box), IssueList
-src/lib/content.ts         reads and sorts issues
+src/components/            PostArticle, RunIt (the "Run it" box), PostList
+src/lib/content.ts         reads and sorts posts
 src/lib/markdown.ts        unified pipeline + shiki (build-time highlighting)
 src/lib/site.ts            site name, URL, description, path() for links
 src/styles/global.css      colours, fonts, light/dark, code themes
-scripts/lint-issues.ts     the content rules
+scripts/lint-posts.ts      structural checks on posts
 public/                    favicon (copied to out/ as-is)
 ```
 
@@ -89,7 +81,7 @@ then markup, then an optional `<style>` block scoped to that component.
 ## Deploy
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which runs `npm ci`, lints the
-issues, builds, and deploys `out/` to GitHub Pages.
+posts, builds, and deploys `out/` to GitHub Pages.
 
 The repo is `0xhunterkiller/daily`, a project site. GitHub serves project sites under
 the user site's custom domain, and the user site (`0xhunterkiller/0xhunterkiller.github.io`,

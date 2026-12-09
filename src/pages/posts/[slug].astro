@@ -1,0 +1,73 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "@/layouts/Base.astro";
+import PostArticle from "@/components/PostArticle.astro";
+import { getNeighbors, getPosts, type Post } from "@/lib/content";
+import { path, postNo } from "@/lib/site";
+
+export const getStaticPaths = (() =>
+  getPosts().map((post) => ({ params: { slug: post.slug }, props: { post } }))) satisfies GetStaticPaths;
+
+const { post } = Astro.props as { post: Post };
+const { prev, next } = getNeighbors(post.slug);
+---
+
+<Base title={post.title} description={`${post.title} Post ${postNo(post.number)} of 0xhunterkiller/daily.`} published={post.date}>
+  <PostArticle post={post} />
+  <nav aria-label="Posts">
+    {
+      prev && (
+        <a href={path(`posts/${prev.slug}/`)} rel="prev">
+          <span class="label">&lt; {postNo(prev.number)}</span>
+          <span class="q">{prev.title}</span>
+        </a>
+      )
+    }
+    {
+      next && (
+        <a href={path(`posts/${next.slug}/`)} rel="next" class="next">
+          <span class="label">{postNo(next.number)} &gt;</span>
+          <span class="q">{next.title}</span>
+        </a>
+      )
+    }
+  </nav>
+</Base>
+
+<style>
+  nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9375rem;
+  }
+
+  a {
+    display: block;
+    max-width: 48%;
+    text-decoration: none;
+  }
+
+  a:hover .q {
+    text-decoration: underline;
+  }
+
+  .label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .q {
+    color: var(--fg);
+  }
+
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+</style>

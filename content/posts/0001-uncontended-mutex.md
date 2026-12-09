@@ -1,10 +1,9 @@
 ---
-issue: 1
+number: 1
 date: 2026-12-01
-question: "How does an uncontended pthread_mutex_lock avoid the kernel?"
+title: "How does an uncontended pthread_mutex_lock avoid the kernel?"
 source: "GIOS P2L2 Threads and Concurrency"
 tags: [futex, threads]
-k8s_bridge: false
 verify: |
   gcc -pthread mtx.c -o mtx && strace -f -c -e trace=futex ./mtx 1
 ---

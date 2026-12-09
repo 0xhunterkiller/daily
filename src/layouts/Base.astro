@@ -5,7 +5,7 @@ import "@/styles/global.css";
 interface Props {
   title?: string;
   description?: string;
-  /** Article metadata for issue pages. */
+  /** Article metadata for post pages. */
   published?: string;
 }
 
@@ -37,7 +37,9 @@ const canonical = new URL(Astro.url.pathname, SITE.origin).href;
   <body>
     <div class="wrap">
       <header>
-        <a href={path()} class="brand">daily<span class="dot">.</span>kernel9</a>
+        <p class="brand">
+          <a href={SITE.home} class="home">0xhunterkiller</a><span class="dot">/</span><a href={path()}>daily</a>
+        </p>
         <nav aria-label="Site">
           <a href={path("feed.xml")}>rss</a>
         </nav>
@@ -47,8 +49,7 @@ const canonical = new URL(Astro.url.pathname, SITE.origin).href;
       </main>
       <footer>
         <p>
-          One "how does this actually work underneath?" question per issue. By{" "}
-          <a href="https://0xhunterkiller.kernel9.com">0xhunterkiller</a>.
+          Daily posts by <a href={SITE.home}>0xhunterkiller</a>.
         </p>
       </footer>
     </div>
@@ -67,10 +68,22 @@ const canonical = new URL(Astro.url.pathname, SITE.origin).href;
   }
 
   .brand {
-    color: var(--fg);
+    margin: 0;
     font-weight: 700;
-    text-decoration: none;
     letter-spacing: -0.01em;
+  }
+
+  .brand a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .brand a:hover {
+    text-decoration: underline;
+  }
+
+  .brand .home {
+    color: var(--muted);
   }
 
   .dot {

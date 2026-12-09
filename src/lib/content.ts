@@ -2,29 +2,30 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 
-export const ISSUES_DIR = path.join(process.cwd(), "content", "issues");
+export const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 export const FILENAME_RE = /^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 
-export type RawIssue = {
+export type RawPost = {
   file: string;
   slug: string;
   data: Record<string, unknown>;
   body: string;
 };
 
-export type Issue = {
+export type Post = {
   slug: string;
-  issue: number;
+  number: number;
   date: string;
-  question: string;
-  source: string;
+  title: string;
   tags: string[];
-  k8sBridge: boolean;
-  verify: string;
+  /** Optional: where the idea came from. */
+  source?: string;
+  /** Optional: a command the reader can run, shown in a "Run it" box. */
+  verify?: string;
   body: string;
 };
 
-export function readRawIssues(dir = ISSUES_DIR): RawIssue[] {
+export function readRawPosts(dir = POSTS_DIR): RawPost[] {
   return fs
     .readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
@@ -51,47 +52,48 @@ export function normalizeDate(value: unknown): string | null {
   return null;
 }
 
-export function toIssue(raw: RawIssue): Issue {
+const optionalText = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+
+export function toPost(raw: RawPost): Post {
   const d = raw.data;
   return {
     slug: raw.slug,
-    issue: d.issue as number,
+    number: d.number as number,
     date: normalizeDate(d.date) ?? "",
-    question: String(d.question),
-    source: String(d.source),
-    tags: (d.tags as string[]).map(String),
-    k8sBridge: d.k8s_bridge === true,
-    verify: String(d.verify).trim(),
+    title: String(d.title),
+    tags: Array.isArray(d.tags) ? d.tags.map(String) : [],
+    source: optionalText(d.source),
+    verify: optionalText(d.verify),
     body: raw.body,
   };
 }
 
-let cache: Issue[] | null = null;
+let cache: Post[] | null = null;
 
-/** All issues, newest first. Validity is enforced by scripts/lint-issues.ts before build. */
-export function getIssues(): Issue[] {
+/** All posts, newest first. Validity is enforced by scripts/lint-posts.ts before build. */
+export function getPosts(): Post[] {
   if (!cache) {
-    cache = readRawIssues()
-      .map(toIssue)
-      .sort((a, b) => b.issue - a.issue);
+    cache = readRawPosts()
+      .map(toPost)
+      .sort((a, b) => b.number - a.number);
   }
   return cache;
 }
 
-export function getIssue(slug: string): Issue | undefined {
-  return getIssues().find((i) => i.slug === slug);
+export function getPost(slug: string): Post | undefined {
+  return getPosts().find((p) => p.slug === slug);
 }
 
-export function getNeighbors(slug: string): { prev?: Issue; next?: Issue } {
-  const all = getIssues();
-  const idx = all.findIndex((i) => i.slug === slug);
+export function getNeighbors(slug: string): { prev?: Post; next?: Post } {
+  const all = getPosts();
+  const idx = all.findIndex((p) => p.slug === slug);
   return { prev: all[idx + 1], next: all[idx - 1] };
 }
 
 export function getTags(): string[] {
-  return [...new Set(getIssues().flatMap((i) => i.tags))].sort();
+  return [...new Set(getPosts().flatMap((p) => p.tags))].sort();
 }
 
-export function getIssuesByTag(tag: string): Issue[] {
-  return getIssues().filter((i) => i.tags.includes(tag));
+export function getPostsByTag(tag: string): Post[] {
+  return getPosts().filter((p) => p.tags.includes(tag));
 }

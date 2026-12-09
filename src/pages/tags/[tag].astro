@@ -1,19 +1,19 @@
 ---
 import type { GetStaticPaths } from "astro";
 import Base from "@/layouts/Base.astro";
-import IssueList from "@/components/IssueList.astro";
-import { getIssuesByTag, getTags } from "@/lib/content";
+import PostList from "@/components/PostList.astro";
+import { getPostsByTag, getTags } from "@/lib/content";
 
 export const getStaticPaths = (() => getTags().map((tag) => ({ params: { tag } }))) satisfies GetStaticPaths;
 
 const { tag } = Astro.params as { tag: string };
-const issues = getIssuesByTag(tag);
+const posts = getPostsByTag(tag);
 ---
 
-<Base title={`[${tag}]`} description={`Every daily.kernel9 issue tagged ${tag}.`}>
+<Base title={`[${tag}]`} description={`Every 0xhunterkiller/daily post tagged ${tag}.`}>
   <h1 class="page-title"><span>[</span>{tag}<span>]</span></h1>
-  <p class="count">{issues.length} issue{issues.length === 1 ? "" : "s"}</p>
-  <IssueList issues={issues} />
+  <p class="count">{posts.length} post{posts.length === 1 ? "" : "s"}</p>
+  <PostList posts={posts} />
 </Base>
 
 <style>

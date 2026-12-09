@@ -1,0 +1,153 @@
+---
+import type { Post } from "@/lib/content";
+import { renderMarkdown } from "@/lib/markdown";
+import { path, postNo } from "@/lib/site";
+import RunIt from "./RunIt.astro";
+
+interface Props {
+  post: Post;
+  /** On the home page the title links to the post's own page. */
+  linkTitle?: boolean;
+}
+
+const { post, linkTitle = false } = Astro.props;
+const html = await renderMarkdown(post.body);
+const hasFooter = post.source || post.tags.length > 0;
+---
+
+<article>
+  <p class="meta">
+    <span>{postNo(post.number)}</span>
+    <time datetime={post.date}>{post.date}</time>
+  </p>
+  <h1>
+    {linkTitle ? <a href={path(`posts/${post.slug}/`)}>{post.title}</a> : post.title}
+  </h1>
+  <div class="body" set:html={html} />
+  {post.verify && <RunIt verify={post.verify} id={post.slug} />}
+  {
+    hasFooter && (
+      <p class="footer">
+        {post.source && <span>source: {post.source}</span>}
+        {post.tags.length > 0 && (
+          <span>
+            tags: {post.tags.map((t) => <a href={path(`tags/${t}/`)}>[{t}]</a>)}
+          </span>
+        )}
+      </p>
+    )
+  }
+</article>
+
+<style>
+  article {
+    margin-bottom: 1rem;
+  }
+
+  .meta {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .meta span {
+    color: var(--accent);
+    margin-right: 0.5rem;
+  }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  h1 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1 a:hover {
+    text-decoration: underline;
+  }
+
+  /* The body is any markdown, injected as HTML, so its elements need :global. */
+  .body :global(:is(p, ul, ol, blockquote, table, figure)) {
+    margin: 0 0 1.25rem;
+  }
+
+  .body :global(p) {
+    hyphens: auto;
+  }
+
+  .body :global(:is(h2, h3, h4)) {
+    margin: 2rem 0 0.75rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .body :global(h2) {
+    font-size: 1.3rem;
+  }
+
+  .body :global(h3) {
+    font-size: 1.1rem;
+  }
+
+  .body :global(:is(ul, ol)) {
+    padding-left: 1.4rem;
+  }
+
+  .body :global(li + li) {
+    margin-top: 0.3rem;
+  }
+
+  .body :global(blockquote) {
+    padding-left: 1rem;
+    border-left: 3px solid var(--rule);
+    color: var(--muted);
+  }
+
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .body :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .body :global(:is(th, td)) {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--rule);
+    text-align: left;
+  }
+
+  .body :global(hr) {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 1.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .footer a {
+    display: inline-block;
+    padding: 0.15rem 0;
+    margin-right: 0.5ch;
+  }
+</style>

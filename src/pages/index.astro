@@ -1,19 +1,19 @@
 ---
 import Base from "@/layouts/Base.astro";
-import IssueArticle from "@/components/IssueArticle.astro";
-import IssueList from "@/components/IssueList.astro";
-import { getIssues } from "@/lib/content";
+import PostArticle from "@/components/PostArticle.astro";
+import PostList from "@/components/PostList.astro";
+import { getPosts } from "@/lib/content";
 
-const [latest, ...previous] = getIssues();
+const [latest, ...previous] = getPosts();
 ---
 
 <Base>
-  <IssueArticle issue={latest} linkTitle />
+  <PostArticle post={latest} linkTitle />
   {
     previous.length > 0 && (
       <section aria-labelledby="previous">
-        <h2 id="previous">Previous issues</h2>
-        <IssueList issues={previous} />
+        <h2 id="previous">Previous posts</h2>
+        <PostList posts={previous} />
       </section>
     )
   }

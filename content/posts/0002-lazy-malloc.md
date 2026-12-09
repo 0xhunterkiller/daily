@@ -1,10 +1,9 @@
 ---
-issue: 2
+number: 2
 date: 2026-12-02
-question: "Why does malloc(1 GiB) return instantly and use almost no memory?"
+title: "Why does malloc(1 GiB) return instantly and use almost no memory?"
 source: "GIOS P3L2 Memory Management"
 tags: [memory, page-faults, mmap]
-k8s_bridge: true
 verify: |
   gcc -O2 touch.c -o touch && ./touch 0 && ./touch 1
 ---

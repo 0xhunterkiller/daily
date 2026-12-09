@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "lint:issues": "tsx scripts/lint-issues.ts",
+    "lint:posts": "tsx scripts/lint-posts.ts",
     "build:site": "astro build",
-    "build": "npm run lint:issues && npm run build:site",
+    "build": "npm run lint:posts && npm run build:site",
     "preview": "astro preview --port 4173",
     "typecheck": "astro check"
   },

@@ -1,6 +1,6 @@
 import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
-import { getIssues } from "@/lib/content";
+import { getPosts } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
 import { SITE, absolute } from "@/lib/site";
 
@@ -8,15 +8,17 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export const GET: APIRoute = async () => {
   const items = await Promise.all(
-    getIssues().map(async (i) => {
-      const body = await renderMarkdown(i.body, { highlight: false });
+    getPosts().map(async (p) => {
+      let content = await renderMarkdown(p.body, { highlight: false });
+      if (p.verify) content += `\n<h2>Run it</h2>\n<pre><code>${esc(p.verify)}</code></pre>`;
+      if (p.source) content += `\n<p>Source: ${esc(p.source)}</p>`;
       return {
-        title: `#${i.issue}: ${i.question}`,
-        link: absolute(`issues/${i.slug}/`),
-        pubDate: new Date(`${i.date}T00:00:00Z`),
-        categories: i.tags,
-        description: i.question,
-        content: `${body}\n<h2>Run it</h2>\n<pre><code>${esc(i.verify)}</code></pre>\n<p>Source: ${esc(i.source)}</p>`,
+        title: p.title,
+        link: absolute(`posts/${p.slug}/`),
+        pubDate: new Date(`${p.date}T00:00:00Z`),
+        categories: p.tags,
+        description: p.title,
+        content,
       };
     }),
   );

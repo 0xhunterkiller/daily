@@ -1,23 +1,23 @@
 ---
-import type { Issue } from "@/lib/content";
-import { issueNo, path } from "@/lib/site";
+import type { Post } from "@/lib/content";
+import { path, postNo } from "@/lib/site";
 
 interface Props {
-  issues: Issue[];
+  posts: Post[];
 }
 
-const { issues } = Astro.props;
+const { posts } = Astro.props;
 ---
 
 <ol>
   {
-    issues.map((i) => (
+    posts.map((p) => (
       <li>
-        <span class="num">{issueNo(i.issue)}</span>
-        <time class="date" datetime={i.date}>
-          {i.date}
+        <span class="num">{postNo(p.number)}</span>
+        <time class="date" datetime={p.date}>
+          {p.date}
         </time>
-        <a href={path(`issues/${i.slug}/`)}>{i.question}</a>
+        <a href={path(`posts/${p.slug}/`)}>{p.title}</a>
       </li>
     ))
   }
