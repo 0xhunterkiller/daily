@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14",
     "gray-matter": "^4.0.3",
     "mdast-util-to-string": "^4.0.0",

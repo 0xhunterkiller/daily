@@ -23,6 +23,7 @@ const canonical = new URL(Astro.url.pathname, SITE.origin).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href={absolute("feed.xml")} />
+    <link rel="sitemap" href={path("sitemap-index.xml")} />
     <link rel="icon" href={path("icon.svg")} type="image/svg+xml" />
     <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
