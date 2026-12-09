@@ -1,6 +1,6 @@
 ---
 import type { Post } from "@/lib/content";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderInline, renderMarkdown } from "@/lib/markdown";
 import { path, postNo } from "@/lib/site";
 import RunIt from "./RunIt.astro";
 
@@ -12,7 +12,7 @@ interface Props {
 
 const { post, linkTitle = false } = Astro.props;
 const html = await renderMarkdown(post.body);
-const hasFooter = post.source || post.tags.length > 0;
+const refs = await Promise.all(post.refs.map(renderInline));
 ---
 
 <article>
@@ -26,14 +26,23 @@ const hasFooter = post.source || post.tags.length > 0;
   <div class="body" set:html={html} />
   {post.verify && <RunIt verify={post.verify} id={post.slug} />}
   {
-    hasFooter && (
+    refs.length > 0 && (
+      <section class="refs" aria-labelledby={`refs-${post.slug}`}>
+        <h2 id={`refs-${post.slug}`}>References</h2>
+        <ol>
+          {refs.map((r) => (
+            <li>
+              <span set:html={r} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+  {
+    post.tags.length > 0 && (
       <p class="footer">
-        {post.source && <span>source: {post.source}</span>}
-        {post.tags.length > 0 && (
-          <span>
-            tags: {post.tags.map((t) => <a href={path(`tags/${t}/`)}>[{t}]</a>)}
-          </span>
-        )}
+        tags: {post.tags.map((t) => <a href={path(`tags/${t}/`)}>[{t}]</a>)}
       </p>
     )
   }
@@ -135,10 +144,47 @@ const hasFooter = post.source || post.tags.length > 0;
     border-top: 1px solid var(--rule);
   }
 
+  .refs {
+    margin: 2rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .refs h2 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .refs ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: ref;
+    font-size: 0.9375rem;
+  }
+
+  .refs li {
+    counter-increment: ref;
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    margin-top: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .refs li::before {
+    content: "[" counter(ref) "]";
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    padding-top: 0.15em;
+  }
+
   .footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
     margin: 1.5rem 0 0;
     font-family: var(--font-mono);
     font-size: 0.8125rem;

@@ -49,9 +49,14 @@ for (const { file, data, body } of raws) {
       if (typeof t !== "string" || !TAG_RE.test(t)) fail(file, `tag ${JSON.stringify(t)} must be lowercase a-z, 0-9 and hyphens`);
     }
   }
-  for (const key of ["source", "verify"] as const) {
-    if (data[key] !== undefined && typeof data[key] !== "string") fail(file, `"${key}" must be text`);
+  if (data.refs !== undefined) {
+    if (!Array.isArray(data.refs) || data.refs.length === 0) fail(file, `"refs" must be a non-empty list of citations`);
+    else for (const r of data.refs) {
+      if (typeof r !== "string" || !r.trim()) fail(file, `each entry in "refs" must be non-empty text`);
+    }
   }
+  if (data.verify !== undefined && typeof data.verify !== "string") fail(file, `"verify" must be text`);
+  if (data.source !== undefined) fail(file, `"source" is no longer used; put citations in "refs" instead`);
 
   if (!body.trim()) fail(file, "post body is empty");
 }

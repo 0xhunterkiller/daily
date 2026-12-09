@@ -61,3 +61,9 @@ export async function renderMarkdown(md: string, opts: { highlight?: boolean } =
   const file = await processor.use(rehypeStringify).process(md);
   return String(file);
 }
+
+/** One line of markdown (links, emphasis, code) as inline HTML, without the wrapping <p>. */
+export async function renderInline(md: string): Promise<string> {
+  const html = await renderMarkdown(md, { highlight: false });
+  return html.trim().replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+}

@@ -18,7 +18,9 @@ database. The only JavaScript on the site is the copy button on a "Run it" box.
    date: 2026-12-10
    title: "Anything you like"
    tags: [linux, notes]          # optional
-   source: "Where the idea came from"   # optional
+   refs:                         # optional: a numbered References section at the end
+     - "[Futexes Are Tricky](https://www.akkadia.org/drepper/futex.pdf), Ulrich Drepper"
+     - "`man 2 futex`"
    verify: |                     # optional: shows a "Run it" box with a copy button
      uname -a
    ---
@@ -34,7 +36,8 @@ The linter (`scripts/lint-posts.ts`) only checks structure, and fails the build 
 - post numbers are not unique and sequential from 1, or a filename number does not
   match its `number`
 - `date` is not `YYYY-MM-DD`, or is earlier than the previous post's date
-- an optional field is the wrong shape (tags must be lowercase `a-z0-9-`)
+- an optional field is the wrong shape (tags must be lowercase `a-z0-9-`; `refs` must be
+  a list of text)
 
 ## Run locally
 

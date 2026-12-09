@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import { getPosts } from "@/lib/content";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderInline, renderMarkdown } from "@/lib/markdown";
 import { SITE, absolute } from "@/lib/site";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -11,7 +11,10 @@ export const GET: APIRoute = async () => {
     getPosts().map(async (p) => {
       let content = await renderMarkdown(p.body, { highlight: false });
       if (p.verify) content += `\n<h2>Run it</h2>\n<pre><code>${esc(p.verify)}</code></pre>`;
-      if (p.source) content += `\n<p>Source: ${esc(p.source)}</p>`;
+      if (p.refs.length) {
+        const refs = await Promise.all(p.refs.map(renderInline));
+        content += `\n<h2>References</h2>\n<ol>${refs.map((r) => `<li>${r}</li>`).join("")}</ol>`;
+      }
       return {
         title: p.title,
         link: absolute(`posts/${p.slug}/`),

@@ -18,8 +18,8 @@ export type Post = {
   date: string;
   title: string;
   tags: string[];
-  /** Optional: where the idea came from. */
-  source?: string;
+  /** Optional: citations, shown as a numbered References section at the end. Markdown allowed. */
+  refs: string[];
   /** Optional: a command the reader can run, shown in a "Run it" box. */
   verify?: string;
   body: string;
@@ -62,7 +62,7 @@ export function toPost(raw: RawPost): Post {
     date: normalizeDate(d.date) ?? "",
     title: String(d.title),
     tags: Array.isArray(d.tags) ? d.tags.map(String) : [],
-    source: optionalText(d.source),
+    refs: Array.isArray(d.refs) ? d.refs.map((r) => String(r).trim()).filter(Boolean) : [],
     verify: optionalText(d.verify),
     body: raw.body,
   };
