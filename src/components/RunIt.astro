@@ -1,0 +1,89 @@
+---
+import { highlight } from "@/lib/markdown";
+
+interface Props {
+  verify: string;
+  id: string;
+}
+
+const { verify, id } = Astro.props;
+const html = await highlight(verify, "bash");
+const codeId = `verify-${id}`;
+---
+
+<section class="box" aria-labelledby={`${codeId}-h`}>
+  <div class="bar">
+    <h2 id={`${codeId}-h`}>Run it</h2>
+    <button type="button" data-copy={codeId} hidden aria-live="polite">copy</button>
+  </div>
+  <div id={codeId} class="code" set:html={html} />
+</section>
+
+<script>
+  // The only JavaScript the site ships. The button stays hidden unless this runs.
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const text = document.getElementById(button.dataset.copy!)?.textContent ?? "";
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {}
+      button.textContent = ok ? "copied" : "press ctrl+c";
+      setTimeout(() => (button.textContent = "copy"), 1600);
+    });
+  }
+</script>
+
+<style>
+  .box {
+    margin: 2rem 0;
+    border: 1px solid var(--code-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    background: var(--code-bg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem 0 1.1rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  button {
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--code-border);
+    border-radius: 4px;
+    padding: 0.2rem 0.6rem;
+    min-width: 4.5rem;
+    min-height: 1.9rem;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--accent);
+  }
+
+  /* The highlighted <pre> is injected HTML, so it needs :global to be reached. */
+  .code :global(pre) {
+    margin: 0;
+    border: 0;
+    padding-top: 0.6rem;
+  }
+</style>

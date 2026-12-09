@@ -1,0 +1,32 @@
+---
+import Base from "@/layouts/Base.astro";
+import IssueArticle from "@/components/IssueArticle.astro";
+import IssueList from "@/components/IssueList.astro";
+import { getIssues } from "@/lib/content";
+
+const [latest, ...previous] = getIssues();
+---
+
+<Base>
+  <IssueArticle issue={latest} linkTitle />
+  {
+    previous.length > 0 && (
+      <section aria-labelledby="previous">
+        <h2 id="previous">Previous issues</h2>
+        <IssueList issues={previous} />
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  h2 {
+    margin: 3.5rem 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>

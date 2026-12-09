@@ -1,0 +1,96 @@
+---
+import { SITE, absolute, path } from "@/lib/site";
+import "@/styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Article metadata for issue pages. */
+  published?: string;
+}
+
+const { title, description = SITE.description, published } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, SITE.origin).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href={absolute("feed.xml")} />
+    <link rel="icon" href={path("icon.svg")} type="image/svg+xml" />
+    <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={published ? "article" : "website"} />
+    {published && <meta property="article:published_time" content={published} />}
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a href={path()} class="brand">daily<span class="dot">.</span>kernel9</a>
+        <nav aria-label="Site">
+          <a href={path("feed.xml")}>rss</a>
+        </nav>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer>
+        <p>
+          One "how does this actually work underneath?" question per issue. By{" "}
+          <a href="https://0xhunterkiller.kernel9.com">0xhunterkiller</a>.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+  }
+
+  .brand {
+    color: var(--fg);
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .dot {
+    color: var(--accent);
+  }
+
+  nav a {
+    color: var(--muted);
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  footer p {
+    margin: 0;
+  }
+</style>

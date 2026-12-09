@@ -1,0 +1,68 @@
+---
+import type { Issue } from "@/lib/content";
+import { issueNo, path } from "@/lib/site";
+
+interface Props {
+  issues: Issue[];
+}
+
+const { issues } = Astro.props;
+---
+
+<ol>
+  {
+    issues.map((i) => (
+      <li>
+        <span class="num">{issueNo(i.issue)}</span>
+        <time class="date" datetime={i.date}>
+          {i.date}
+        </time>
+        <a href={path(`issues/${i.slug}/`)}>{i.question}</a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .num,
+  .date {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 32rem) {
+    li {
+      grid-template-columns: auto 1fr;
+    }
+    a {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
